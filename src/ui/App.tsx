@@ -1,15 +1,21 @@
 // ============================================================
-// 搭建篇 2 · 主应用组件 App.tsx
+// 搭建篇 4 · 主应用组件 App.tsx（重写）
 // ------------------------------------------------------------
-// 整个 UI 层都在这里：键盘输入、流式输出、Agentic Loop、声明式渲染。
+// 这一篇最重要的变化：App 不再自己拼消息、自己跑 while 循环。
+// 循环搬进了 src/core/agenticLoop.ts，App 只剩「一个消费者」：
 //
-// 状态分工（本篇第一个重点）：
-//   useState —— 值变了要更新 UI 的：消息、输入框、loading、流式文本
-//   useRef   —— 值变了不需要重渲染的：AbortController、messages 最新快照
+//     const loop = query({...});
+//     while (true) {
+//       const { value, done } = await loop.next();
+//       if (done) { 收尾; break; }
+//       switch (value.type) { ... }   // 七种事件，七个分支
+//     }
 //
-// 为什么同时有 messages 和 messagesRef？
-//   handleSubmit 是 useCallback，捕获的 messages 可能是旧值；
-//   messagesRef.current 永远指向最新数组，异步流程里读它才不会出错。
+// 为什么要把循环搬出去？因为它跟界面没关系。
+// 搬出去之后：UI 只负责画，引擎只负责跑，两边靠事件说话。
+// 坑点（讲稿 5.11 的坑点四）：App 里不许再自己拼消息。
+// 消息数组的真相只有一份，在引擎的 state.messages 里；App 的 messages
+// 只是渲染用的副本 —— 它由事件追加，最后被 result.messages 覆盖一次。
 // ============================================================
 
 import React, { useCallback, useRef, useState } from "react";
@@ -17,13 +23,9 @@ import { Box, Text, useApp, useInput } from "ink";
 
 import type Anthropic from "@anthropic-ai/sdk";
 
-import { streamMessage } from "../services/api/streaming.js";
-import type {
-  ContentBlock,
-  StreamEvent,
-  StreamResult,
-  ToolDefinition,
-} from "../types/message.js";
+import { query } from "../core/index.js";
+import { getToolsApiParams } from "../tools/index.js";
+import type { ContentBlock } from "../types/message.js";
 import { Spinner } from "./components/Spinner.js";
 
 type MessageParam = Anthropic.MessageParam;
@@ -34,18 +36,16 @@ interface AppProps {
 }
 
 interface ToolCallInfo {
+  /** tool_use 的 id：一条 assistant 消息里可能有多个工具，靠它配对结果 */
+  id: string;
   name: string;
+  /** 有值 = 已经执行完；没值 = 还在执行 */
   resultLength?: number;
+  isError?: boolean;
 }
 
-/** Agentic Loop 最多跑几轮，防止工具调用死循环 */
-const MAX_TOOL_TURNS = 8;
-
-/**
- * 传给 API 的工具定义。
- * 第 3 篇（搭建篇 2）还没有工具系统，所以这里是空数组 —— 第 4 篇往里填。
- */
-const TOOLS_API_PARAMS: ToolDefinition[] = [];
+/** 传给 API 的工具菜单。注册表里有什么，模型就能调什么 */
+const TOOLS_API_PARAMS = getToolsApiParams();
 
 /** 从 assistant message 里把纯文字抽出来，用于渲染历史 */
 function extractAssistantText(msg: MessageParam): string {
@@ -57,10 +57,20 @@ function extractAssistantText(msg: MessageParam): string {
     .join("");
 }
 
+/** 把某一条工具调用标记为"已执行完" */
+function markToolResult(
+  calls: ToolCallInfo[],
+  id: string,
+  resultLength: number,
+  isError?: boolean,
+): ToolCallInfo[] {
+  return calls.map((call) => (call.id === id ? { ...call, resultLength, isError } : call));
+}
+
 export function App({ model, system }: AppProps): React.ReactNode {
   const { exit } = useApp();
 
-  // ---------- 对话数据 ----------
+  // ---------- 对话数据（渲染副本） ----------
   const [messages, setMessages] = useState<MessageParam[]>([]);
   const [inputValue, setInputValue] = useState("");
 
@@ -78,73 +88,14 @@ export function App({ model, system }: AppProps): React.ReactNode {
   const messagesRef = useRef<MessageParam[]>([]);
   messagesRef.current = messages;
 
-  // ==========================================================
-  // 流式输出：消费 streamMessage 异步生成器
-  // ==========================================================
-  const runStreamingTurn = useCallback(
-    async (
-      currentMessages: MessageParam[],
-      signal?: AbortSignal,
-    ): Promise<StreamResult | null> => {
-      const generator = streamMessage({
-        messages: currentMessages as Parameters<typeof streamMessage>[0]["messages"],
-        model,
-        system,
-        tools: TOOLS_API_PARAMS.length > 0 ? TOOLS_API_PARAMS : undefined,
-        signal,
-      });
-
-      let accumulatedText = "";
-
-      while (true) {
-        const { value, done } = await generator.next();
-        if (done) return value ?? null;
-
-        const event = value as StreamEvent;
-        switch (event.type) {
-          case "text":
-            accumulatedText += event.text;
-            // 触发重渲染 → Ink 对比差异 → 终端实时更新（打字机效果）
-            setStreamingText(accumulatedText);
-            break;
-          case "tool_use_start":
-            setToolCalls((prev) => [...prev, { name: event.name }]);
-            break;
-          case "error":
-            setErrorText(event.error.message);
-            return null;
-          default:
-            break;
-        }
-      }
-    },
-    [model, system],
-  );
-
-  // ==========================================================
-  // 工具执行（第 4 篇实现，这里先占位保证 Agentic Loop 结构完整）
-  // ==========================================================
-  const executeTools = useCallback(async (blocks: ContentBlock[]): Promise<MessageParam> => {
-    const toolUses = blocks.filter(
-      (block): block is Extract<ContentBlock, { type: "tool_use" }> => block.type === "tool_use",
-    );
-
-    const results: ContentBlock[] = toolUses.map((block) => ({
-      type: "tool_result",
-      tool_use_id: block.id,
-      content: "工具系统尚未实现（将在第 4 篇「设计 Tool 接口」中实现）",
-      is_error: true,
-    }));
-
-    setToolCalls((prev) =>
-      prev.map((call) => (call.resultLength === undefined ? { ...call, resultLength: 0 } : call)),
-    );
-
-    return { role: "user", content: results as unknown as MessageParam["content"] };
+  /** 往渲染副本里追加一条消息（真相在引擎那边，这里只为了画面） */
+  const appendMessage = useCallback((msg: MessageParam) => {
+    messagesRef.current = [...messagesRef.current, msg];
+    setMessages(messagesRef.current);
   }, []);
 
   // ==========================================================
-  // 提交与 Agentic Loop
+  // 提交与事件消费
   // ==========================================================
   const handleSubmit = useCallback(
     async (text: string) => {
@@ -166,6 +117,11 @@ export function App({ model, system }: AppProps): React.ReactNode {
         setInfoMessage(`${messagesRef.current.length} messages in conversation.`);
         return;
       }
+      if (trimmed === "/tools") {
+        const names = TOOLS_API_PARAMS.map((tool) => tool.name).join(", ");
+        setInfoMessage(`Tools: ${names || "(none)"}`);
+        return;
+      }
 
       // ---------- 重置 UI 状态 ----------
       setStreamingText("");
@@ -177,85 +133,131 @@ export function App({ model, system }: AppProps): React.ReactNode {
 
       // ---------- 追加 user message ----------
       const userMsg: MessageParam = { role: "user", content: trimmed };
-      let loopMessages = [...messagesRef.current, userMsg];
-      setMessages(loopMessages);
-      messagesRef.current = loopMessages;
+      const initialMessages = [...messagesRef.current, userMsg];
+      messagesRef.current = initialMessages;
+      setMessages(initialMessages);
 
       const abort = new AbortController();
       abortRef.current = abort;
 
-      let totalIn = 0;
-      let totalOut = 0;
+      // 流式文本在事件里是一段段来的，这里攒成完整的一句话给 UI
+      let accumulated = "";
 
       try {
-        let turnCount = 0;
+        const loop = query({
+          messages: initialMessages,
+          model,
+          system,
+          tools: TOOLS_API_PARAMS,
+          signal: abort.signal,
+          cwd: process.cwd(),
+        });
 
-        // Agentic Loop：AI 调工具 → 执行 → 结果喂回去 → 继续
-        while (turnCount < MAX_TOOL_TURNS) {
-          turnCount++;
-          setStreamingText("");
+        while (true) {
+          const step = await loop.next();
 
-          const result = await runStreamingTurn(loopMessages, abort.signal);
-          if (!result || abort.signal.aborted) break;
+          // ---------- 循环结束：只在这里干"收尾"的活 ----------
+          if (step.done) {
+            const result = step.value;
 
-          totalIn += result.usage.input_tokens;
-          totalOut += result.usage.output_tokens;
+            // 真相只有一份：用引擎交回的消息数组覆盖渲染副本
+            messagesRef.current = result.messages;
+            setMessages(result.messages);
 
-          // 追加 assistant message（只在完整拿到结果后追加，中断不会留下脏数据）
-          const assistantMsg: MessageParam = {
-            role: "assistant",
-            // 我们的 ContentBlock 是 SDK 类型的子集，这里做一次收口转换
-            content: result.assistantMessage
-              .content as unknown as MessageParam["content"],
-          };
-          loopMessages = [...loopMessages, assistantMsg];
-          setMessages(loopMessages);
-          messagesRef.current = loopMessages;
-
-          // AI 想调工具 → 执行 → 追加 tool_result → 继续循环
-          if (result.stopReason === "tool_use") {
-            const contentBlocks = result.assistantMessage.content;
-            if (Array.isArray(contentBlocks)) {
-              const toolResultMsg = await executeTools(contentBlocks);
-              loopMessages = [...loopMessages, toolResultMsg];
-              setMessages(loopMessages);
-              messagesRef.current = loopMessages;
-              setSpinnerLabel("Thinking");
-              continue;
+            if (result.usage.input_tokens + result.usage.output_tokens > 0) {
+              setLastUsage({
+                input: result.usage.input_tokens,
+                output: result.usage.output_tokens,
+              });
             }
+
+            switch (result.terminationReason) {
+              case "aborted":
+                setInfoMessage("Interrupted.");
+                break;
+              case "max_turns":
+                setInfoMessage(`Stopped after ${result.turnCount} turns (max turns guard).`);
+                break;
+              case "model_error":
+                // 具体信息已经由 error 事件显示成红字了
+                break;
+              default:
+                break;
+            }
+
+            break;
           }
 
-          break; // stop_reason 不是 tool_use → 本轮对话结束
-        }
+          // ---------- 七种事件，七个分支 ----------
+          const event = step.value;
 
-        // 中断时不更新 token 统计，避免出现 "0 in / 0 out" 的误导信息
-        if (!abort.signal.aborted) {
-          setLastUsage({ input: totalIn, output: totalOut });
+          switch (event.type) {
+            case "text":
+              accumulated += event.text;
+              setStreamingText(accumulated);
+              break;
+
+            case "tool_use_start":
+              setToolCalls((prev) => [...prev, { id: event.id, name: event.name }]);
+              setSpinnerLabel(`Running ${event.name}`);
+              break;
+
+            case "tool_use_done":
+              setToolCalls((prev) =>
+                markToolResult(prev, event.id, event.contentLength, event.isError),
+              );
+              setSpinnerLabel("Thinking");
+              break;
+
+            case "assistant_message":
+              // 这一轮的话已经完整了：清掉打字机文本，追加进历史
+              accumulated = "";
+              setStreamingText("");
+              appendMessage(event.message);
+              break;
+
+            case "tool_result_message":
+              // role 是 user，里面是 tool_result 块；UI 不直接显示，但它在历史里
+              appendMessage(event.message);
+              break;
+
+            case "turn_complete":
+              // 一轮收尾：UI 可以更新用量、收 loading
+              setSpinnerLabel("Thinking");
+              break;
+
+            case "error":
+              setErrorText(event.error.message);
+              break;
+
+            default:
+              break;
+          }
         }
       } catch (err: unknown) {
         if (abort.signal.aborted || isAbortLike(err)) {
-          setErrorText(null); // 中断不是错误，不要把 SDK 的 aborted 报错显示给用户
+          setErrorText(null); // 中断不是错误
           setInfoMessage("Interrupted.");
         } else {
           setErrorText(err instanceof Error ? err.message : String(err));
         }
       } finally {
         setIsLoading(false);
+        setStreamingText("");
         abortRef.current = null;
       }
     },
-    [exit, runStreamingTurn, executeTools],
+    [appendMessage, exit, model, system],
   );
 
   // ==========================================================
   // 键盘输入
   // ==========================================================
   useInput((input, key) => {
-    // Ctrl+C：中断当前请求
+    // Ctrl+C：中断当前请求（引擎会以 aborted 收尾，不弹红字）
     if (key.ctrl && input === "c") {
       if (abortRef.current) {
         abortRef.current.abort();
-        abortRef.current = null;
         setIsLoading(false);
         setStreamingText("");
         setErrorText(null);
@@ -302,6 +304,7 @@ export function App({ model, system }: AppProps): React.ReactNode {
       <Box marginBottom={1}>
         <Text bold color="cyan">Easy Agent</Text>
         <Text dimColor> ({model ?? "default"})</Text>
+        <Text dimColor> · {TOOLS_API_PARAMS.length} tool(s)</Text>
       </Box>
       <Text dimColor>Type a message to start. Ctrl+C to interrupt, Ctrl+D to exit.</Text>
 
@@ -329,13 +332,15 @@ export function App({ model, system }: AppProps): React.ReactNode {
         return null;
       })}
 
-      {/* 工具调用指示器 */}
+      {/* 工具调用指示器：执行中 ⚡ / 完成 ✓ / 失败 ✗ */}
       {toolCalls.map((tc, i) => (
         <Box key={`tc${i}`} marginLeft={2}>
-          {tc.resultLength !== undefined ? (
-            <Text color="green">{"✓ "}{tc.name} ({tc.resultLength} chars)</Text>
-          ) : (
+          {tc.resultLength === undefined ? (
             <Text color="yellow">{"⚡ Using tool: "}{tc.name}</Text>
+          ) : tc.isError ? (
+            <Text color="red">{"✗ "}{tc.name} (error, {tc.resultLength} chars)</Text>
+          ) : (
+            <Text color="green">{"✓ "}{tc.name} ({tc.resultLength} chars)</Text>
           )}
         </Box>
       ))}

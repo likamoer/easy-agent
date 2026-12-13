@@ -8,7 +8,7 @@ export interface StreamRequestParams {
   model?: string;
   maxTokens?: number;
   system?: string;
-  /** 工具定义。第 3 篇（搭建篇 2）还没实现工具，传空数组即可 */
+  /** 工具定义：`getToolsApiParams()` 的返回值，原样透传给 API */
   tools?: ToolDefinition[];
   signal?: AbortSignal;
 }

@@ -38,7 +38,14 @@ async function main(): Promise<void> {
         "本地命令:",
         "  /clear        清空会话历史",
         "  /history      查看当前会话消息条数",
+        "  /tools        列出已注册的工具",
         "  /exit /quit   退出",
+        "",
+        "课堂演示脚本:",
+        "  npm run demo:tool   一次工具调用的全过程（搭建篇 3）",
+        "  npm run demo:loop   Agentic Loop 的七种事件（搭建篇 4）",
+        "  npm run demo:core   六件工具的闭环：Write + Bash（搭建篇 5）",
+        "  三者都支持 --fake 离线演示，--help 看选项",
       ].join("\n"),
     );
     process.exit(0);
@@ -63,6 +70,7 @@ async function main(): Promise<void> {
 
   const { waitUntilExit } = render(
     React.createElement(App, { model: resolvedModel, system }),
+    { exitOnCtrlC: false },
   );
   await waitUntilExit();
 }

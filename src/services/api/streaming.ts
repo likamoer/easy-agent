@@ -18,7 +18,6 @@ import type {
   ContentBlock,
   StreamEvent,
   StreamResult,
-  TextBlock,
   ToolDefinition,
   Usage,
 } from "../../types/message.js";
@@ -53,7 +52,7 @@ export async function* streamMessage(
     { signal: params.signal },
   );
 
-  const contentBlocks: ContentBlock[] = [];
+  const contentBlocks = new Map<number, ContentBlock>();
   let currentToolInputJson = "";
   const usage: Usage = { input_tokens: 0, output_tokens: 0 };
   let stopReason = "";
@@ -69,15 +68,15 @@ export async function* streamMessage(
 
         case "content_block_start": {
           if (event.content_block.type === "text") {
-            contentBlocks[event.index] = { type: "text", text: "" };
+            contentBlocks.set(event.index, { type: "text", text: "" });
           } else if (event.content_block.type === "tool_use") {
             const block = event.content_block;
-            contentBlocks[event.index] = {
+            contentBlocks.set(event.index, {
               type: "tool_use",
               id: block.id,
               name: block.name,
               input: {},
-            };
+            });
             currentToolInputJson = "";
             yield { type: "tool_use_start", id: block.id, name: block.name };
           }
@@ -86,8 +85,11 @@ export async function* streamMessage(
 
         case "content_block_delta": {
           if (event.delta.type === "text_delta") {
-            (contentBlocks[event.index] as TextBlock).text += event.delta.text;
-            yield { type: "text", text: event.delta.text };
+            const block = contentBlocks.get(event.index);
+            if (block?.type === "text") {
+              block.text += event.delta.text;
+              yield { type: "text", text: event.delta.text };
+            }
           } else if (event.delta.type === "input_json_delta") {
             currentToolInputJson += event.delta.partial_json;
             yield { type: "tool_use_input", partialJson: event.delta.partial_json };
@@ -97,7 +99,7 @@ export async function* streamMessage(
 
         case "content_block_stop": {
           // 工具参数的 JSON 碎片在 block 结束时才完整
-          const block = contentBlocks[event.index];
+          const block = contentBlocks.get(event.index);
           if (block?.type === "tool_use" && currentToolInputJson) {
             try {
               block.input = JSON.parse(currentToolInputJson) as Record<string, unknown>;
@@ -138,7 +140,12 @@ export async function* streamMessage(
     };
   }
 
-  const assistantMessage: AssistantMessage = { role: "assistant", content: contentBlocks };
+  const assistantMessage: AssistantMessage = {
+    role: "assistant",
+    content: [...contentBlocks.entries()]
+      .sort(([leftIndex], [rightIndex]) => leftIndex - rightIndex)
+      .map(([, block]) => block),
+  };
 
   return { assistantMessage, usage, stopReason };
 }
