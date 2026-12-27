@@ -27,5 +27,6 @@ export type {
   QueryToolUseStartEvent,
   QueryTurnCompleteEvent,
   StreamFn,
+  SystemPromptSource,
   ToolDoneInfo,
 } from "./agenticLoop.js";

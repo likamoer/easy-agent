@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fafafa">
+  <meta name="description" content="片场 · 一个人的自媒体工作台：选题、写稿、录制、粗剪、包装、发布、复盘。">
+  <title>片场 · 自媒体工作台</title>
+  <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230d0d0d'/><circle cx='25' cy='7.5' r='3' fill='%23fe4d00'/><rect x='6' y='13' width='20' height='12' rx='2' fill='none' stroke='%23fafafa' stroke-width='2'/><path d='M6 12.5 8 7l18 4.6-.8 2.6z' fill='none' stroke='%23fafafa' stroke-width='2'/></svg>">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#view">跳到主要内容</a>
+  <div id="app"><div class="boot">正在打开片场…</div></div>
+  <div id="overlay-root"></div>
+  <div id="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+  <noscript><p style="padding:24px">片场需要启用 JavaScript 才能运行。</p></noscript>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

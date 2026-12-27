@@ -1,0 +1,675 @@
+{
+  "schema": 1,
+  "meta": {
+    "name": "片场",
+    "createdAt": "2026-12-19T08:47:17.244Z",
+    "updatedAt": "2026-12-19T11:21:44.537Z",
+    "rev": 8
+  },
+  "settings": {
+    "weeklyGoal": 2
+  },
+  "videos": [
+    {
+      "id": "v-mxu85bv3-qfr73",
+      "title": "0 元起步：一台手机 + 免费工具，做出第一条像样的口播",
+      "pitch": "0 元的 6 步工具链，今天录、明天发。别等买了相机才开始。",
+      "platform": "B站",
+      "format": "口播",
+      "stage": "record",
+      "createdAt": "2026-12-19",
+      "dueDate": "",
+      "publishedAt": "",
+      "checks": {
+        "topic:1": true,
+        "script:1": true,
+        "package:3": true
+      },
+      "script": "最贵的那台设备，反而最没用。\n\n你的第一条口播，缺的不是相机，而是一条能走通的流程。\n\n购物车里的设备躺了半年，可一条视频还没发，对吧？\n\n你等设备齐、等光线好、等周末有空，等来等去，发布永远在下一个周末。设备决定的是好不好看，流程决定的是能不能发。\n\n今天就用一台手机、零预算，六步走完。今晚录，明天发。\n\n【画面：手机贴近嘴边录音的特写，角落里放一张「0 元」字卡】\n\n第一步，写稿。别让 AI 写完你就照着念，那股翻译腔，一听就假。AI 给初稿，你自己读一遍、用嘴改一遍，改到念着不拗口，才能录。\n\n写不出来，就先对着手机说一遍，说顺了再整理，不用一上来就写书面语。让 AI 一次只做一件事，它做完，你花两三分钟审一下，再继续。\n\n第二步，录声音。不用相机，手机就够。手机开飞行模式，离嘴近一点，房间安静一点，先把声音录干净。先出声，再补画面，声音是骨架。\n\n录完先听一遍，哪句听不清，就只重录那一句，不用整段重来。免费的录音和剪辑工具先顶上，够用再升级。\n\n第三步，粗剪气口。口误、重复、纯语气词，全剪。但情绪落点后故意留的停顿，别动。剪得太干净，就成了机器人在念稿。\n\n【录屏：时间线剪气口前后对比，剪掉的部分标红，保留的停顿标亮】\n\n你看，这段剪掉，这里停半拍。顺序别反，先声音后画面，能少返工一半。前三步做完，你已经有了一条能听的口播。后三步，让它像样。\n\n第四步，统一名词。转录稿出来，先把专业名词改对，同一个词，全文一个写法。字幕跟着转录稿走，不跟你的记忆走，记忆最容易写错名字。\n\n第五步，定 BGM 和节奏。音乐、音效，在剪气口之前就定好。BGM 压到大概 -15dB，这是经验值，不是平台标准。人声清楚最重要，别让音乐抢戏。还有，BGM 的版权，确认能商用再发。\n\n【录屏：BGM 轨道压到约 -15dB，人声轨保持突出】\n\n第六步，最后加字幕和 B-roll。横屏每行 14 到 15 字，竖屏 8 到 9 字，按意思断句，别把一个词劈成两半。B-roll 跟着字幕走，不跟时间线走。稿子改了，画面也跟着改。\n\n【画面：转录稿改专业名词的前后对比字卡，切 B-roll 跟着字幕走的示意】\n\n收尾。封面别凭空设计。用真实口播截图当底图，加人物，加统一角标，一次做三张，再挑一张。第一张通常最像模板，第三张才慢慢有你自己的脸。\n\nB站标题，控制在大概 30 字以内，具体以你投稿页的上限为准。\n\n【画面：真实口播截图做底的三版封面并排，选中的一张放大】\n\n好，现在什么都不用买。\n\n今天就拿手机，把这六步走一遍。今晚录，明天发。\n\n别把第一条当作品，把它当开机键。评论区交第一条作业，你打算什么时候发？",
+      "notes": "",
+      "prediction": {
+        "plays": null,
+        "favorites": null
+      },
+      "metrics": {
+        "plays": 0,
+        "favorites": 0,
+        "followers": 0,
+        "comments": 0
+      },
+      "review": {
+        "verdict": "",
+        "note": "",
+        "reusable": ""
+      },
+      "sample": false,
+      "research": "【核心角度】\n别人比较设备清单，你比较顺不顺序：一台手机就够，先录声音再补画面，今天录、明天发，把「等买相机」从起跑线删掉。\n\n【开头三个钩子】\n相机不是门槛，你的第一支口播，最贵的那台设备反而最没用。\n今晚录完，明天就能发，全程一分钱没花。\n你还要等「买齐设备」才开始，还是今天就用手机发第一条？\n\n【大纲】\n1. 0–15 秒｜立观点：不买相机先发第一条；真正卡住你的不是设备，而是没有流程。\n2. 15–70 秒｜前三步：写稿改口语、手机录声、粗剪气口。先出声，再补画面；口误剪掉，情绪停顿保留。\n3. 70–130 秒｜后三步：统一名词、定 BGM 节奏、补字幕与 B-roll。BGM 压到约 -15dB，人声突出；字幕最后加，横屏每行 14–15 字，B-roll 跟字幕走。\n4. 130–180 秒｜收尾：3 张截图封面选 1 张，B站标题 ≤30 字；今晚录，明天发，评论区交第一条作业。\n\n【需要的画面 / B-roll】\n1. 手机贴近嘴边录音的录屏与特写。\n2. 时间线剪气口前后对比，标出保留的停顿。\n3. 转录稿改专业名词的前后对比字卡。\n4. BGM 轨道压到约 -15dB 的剪辑录屏。\n5. 真实口播截图做底图，3 版封面并排。\n6. 字卡：「今天录，明天发」。\n\n【要核实的数字或事实】\n1. 具体免费录音、剪辑、字幕工具名及免费额度：待核实。\n2. BGM 曲目版权与 B站可商用范围：待核实。\n3. B站标题 30 字上限以当前投稿页为准：待核实。\n4. -15dB 为经验值，非平台统一标准：待核实。",
+      "researchAt": "2026-12-19T11:21:08.974Z",
+      "scriptAt": "2026-12-19T11:21:36.770Z",
+      "pack": {
+        "titles": [
+          "0元6步工具链：今晚录，明天发第一条口播",
+          "别等买相机：1台手机0预算，6步做出第一条口播",
+          "购物车躺了半年设备？一条视频都没发，先走这6步"
+        ],
+        "coverTexts": [
+          "0元6步，今晚开录",
+          "今晚录，明天发",
+          "缺的不是相机，是流程"
+        ],
+        "description": "购物车里的设备躺了半年，一条视频还没发？用一台手机、零预算，6步走完写稿、录音、剪气口、统一名词、定BGM、加字幕和B-roll，今晚录，明天发。别把第一条当作品，把它当开机键。 #口播 #零预算做视频 #B站创作",
+        "tags": [
+          "口播",
+          "零预算做视频",
+          "手机拍视频",
+          "新手UP主",
+          "视频剪辑",
+          "内容创作"
+        ],
+        "shots": [
+          {
+            "line": "最贵的那台设备，反而最没用。",
+            "broll": "手机贴近嘴边录音的特写，角落里放「0元」字卡"
+          },
+          {
+            "line": "第一步，写稿。别让 AI 写完你就照着念",
+            "broll": "AI 初稿和用嘴改过的稿子作前后对比字卡"
+          },
+          {
+            "line": "第二步，录声音。不用相机，手机就够。",
+            "broll": "手机开飞行模式、贴近嘴录音的界面特写"
+          },
+          {
+            "line": "第三步，粗剪气口。口误、重复、纯语气词，全剪。",
+            "broll": "时间线剪气口前后对比录屏，剪掉的部分标红，保留的停顿标亮"
+          },
+          {
+            "line": "第五步，定 BGM 和节奏。",
+            "broll": "BGM 轨道压到约 -15dB，人声轨保持突出"
+          },
+          {
+            "line": "第六步，最后加字幕和 B-roll。",
+            "broll": "转录稿改专业名词的前后对比字卡，B-roll 跟着字幕走"
+          }
+        ],
+        "notes": "在周五晚 19:00–21:00 发布，并在录音当晚就设定时发布；发布前确认 BGM 可商用。"
+      },
+      "packAt": "2026-12-19T11:21:44.537Z"
+    },
+    {
+      "id": "v-s01",
+      "title": "0 元起步：一台手机 + 免费工具，做出第一条像样的口播",
+      "pitch": "把 0 元工具链拆成 6 步：今天录，明天发。",
+      "platform": "抖音",
+      "format": "口播",
+      "stage": "topic",
+      "createdAt": "2026-12-18",
+      "dueDate": "2026-12-23",
+      "publishedAt": "",
+      "checks": {
+        "topic:0": true,
+        "topic:1": true
+      },
+      "script": "",
+      "notes": "参考来源：香草特累「先录声音」的流程、微醺的 ChatCut 免费方案。",
+      "prediction": {
+        "plays": null,
+        "favorites": null
+      },
+      "metrics": {
+        "plays": 0,
+        "favorites": 0,
+        "followers": 0,
+        "comments": 0
+      },
+      "review": {
+        "verdict": "",
+        "note": "",
+        "reusable": ""
+      },
+      "sample": true
+    },
+    {
+      "id": "v-s02",
+      "title": "我用 $20 的 AI 订阅，搭起每周更新的工作台",
+      "pitch": "把 AI 当同事，不要当按钮：这条讲清每条视频的钱、时间和人力。",
+      "platform": "B站",
+      "format": "口播 + 录屏",
+      "stage": "script",
+      "createdAt": "2026-12-17",
+      "dueDate": "2026-12-21",
+      "publishedAt": "",
+      "checks": {
+        "topic:0": true,
+        "topic:1": true,
+        "topic:2": true,
+        "topic:3": true,
+        "script:0": true,
+        "script:1": true
+      },
+      "script": "先说结论：把 AI 当同事，不要当按钮。\n\n我每周只花 20 美金……\n\n（示例稿：把这里换成你的「口喷」粗稿，以及 AI 改写后的口播稿）",
+      "notes": "粗稿已口喷 1 遍；风格规则已加载。",
+      "prediction": {
+        "plays": null,
+        "favorites": null
+      },
+      "metrics": {
+        "plays": 0,
+        "favorites": 0,
+        "followers": 0,
+        "comments": 0
+      },
+      "review": {
+        "verdict": "",
+        "note": "",
+        "reusable": ""
+      },
+      "sample": true
+    },
+    {
+      "id": "v-s03",
+      "title": "先录声音，再拍画面：为什么声音才是剪辑的骨架",
+      "pitch": "先定耳朵听到的节奏，画面只是配合它。",
+      "platform": "B站",
+      "format": "口播",
+      "stage": "record",
+      "createdAt": "2026-12-16",
+      "dueDate": "2026-12-22",
+      "publishedAt": "",
+      "checks": {
+        "topic:0": true,
+        "topic:1": true,
+        "topic:2": true,
+        "topic:3": true,
+        "script:0": true,
+        "script:1": true,
+        "script:2": true,
+        "script:3": true,
+        "record:0": true
+      },
+      "script": "",
+      "notes": "口播已录 1 遍。B-roll 还差：3 段录屏 + 1 张数据图。",
+      "prediction": {
+        "plays": null,
+        "favorites": null
+      },
+      "metrics": {
+        "plays": 0,
+        "favorites": 0,
+        "followers": 0,
+        "comments": 0
+      },
+      "review": {
+        "verdict": "",
+        "note": "",
+        "reusable": ""
+      },
+      "sample": true
+    },
+    {
+      "id": "v-s04",
+      "title": "3 个提示词，让 AI 真的听懂你的剪辑口味",
+      "pitch": "别再说「有质感一点」——把偏好翻译成 AI 能执行的规则。",
+      "platform": "B站",
+      "format": "录屏",
+      "stage": "roughcut",
+      "createdAt": "2026-12-15",
+      "dueDate": "2026-12-20",
+      "publishedAt": "",
+      "checks": {
+        "topic:0": true,
+        "topic:1": true,
+        "topic:2": true,
+        "topic:3": true,
+        "script:0": true,
+        "script:1": true,
+        "script:2": true,
+        "script:3": true,
+        "record:0": true,
+        "record:1": true,
+        "record:2": true,
+        "record:3": true,
+        "roughcut:0": true,
+        "roughcut:1": true
+      },
+      "script": "",
+      "notes": "ChatCut 工程已建；粗剪完成约 70%，字幕待纠错。",
+      "prediction": {
+        "plays": null,
+        "favorites": null
+      },
+      "metrics": {
+        "plays": 0,
+        "favorites": 0,
+        "followers": 0,
+        "comments": 0
+      },
+      "review": {
+        "verdict": "",
+        "note": "",
+        "reusable": ""
+      },
+      "sample": true
+    },
+    {
+      "id": "v-s05",
+      "title": "AI 剪辑工作流实测：37 分钟素材，剪到 24 分钟",
+      "pitch": "删了 186 个停顿、42 处重复之后，还剩多少 AI 味？",
+      "platform": "B站",
+      "format": "录屏",
+      "stage": "package",
+      "createdAt": "2026-12-14",
+      "dueDate": "2026-12-24",
+      "publishedAt": "",
+      "checks": {
+        "topic:0": true,
+        "topic:1": true,
+        "topic:2": true,
+        "topic:3": true,
+        "script:0": true,
+        "script:1": true,
+        "script:2": true,
+        "script:3": true,
+        "record:0": true,
+        "record:1": true,
+        "record:2": true,
+        "record:3": true,
+        "roughcut:0": true,
+        "roughcut:1": true,
+        "roughcut:2": true,
+        "roughcut:3": true,
+        "package:0": true
+      },
+      "script": "（示例）这条讲三件事：\n1. 粗剪：删口误、删重复，保留该有的气口\n2. 字幕：先改转录，再按语义断行\n3. 包装：先定节奏，再加 BGM 和花字",
+      "notes": "B-roll 缺 2 处：字幕前后对比截图。",
+      "prediction": {
+        "plays": null,
+        "favorites": null
+      },
+      "metrics": {
+        "plays": 0,
+        "favorites": 0,
+        "followers": 0,
+        "comments": 0
+      },
+      "review": {
+        "verdict": "",
+        "note": "",
+        "reusable": ""
+      },
+      "sample": true
+    },
+    {
+      "id": "v-s06",
+      "title": "每周只发一条，为什么反而涨粉了",
+      "pitch": "少发不是躺平：用「一条讲透」换完播和收藏。",
+      "platform": "B站",
+      "format": "口播",
+      "stage": "ready",
+      "createdAt": "2026-12-13",
+      "dueDate": "2026-12-19",
+      "publishedAt": "",
+      "checks": {
+        "topic:0": true,
+        "topic:1": true,
+        "topic:2": true,
+        "topic:3": true,
+        "script:0": true,
+        "script:1": true,
+        "script:2": true,
+        "script:3": true,
+        "record:0": true,
+        "record:1": true,
+        "record:2": true,
+        "record:3": true,
+        "roughcut:0": true,
+        "roughcut:1": true,
+        "roughcut:2": true,
+        "roughcut:3": true,
+        "package:0": true,
+        "package:1": true,
+        "package:2": true,
+        "package:3": true,
+        "ready:0": true,
+        "ready:1": true,
+        "ready:2": true
+      },
+      "script": "",
+      "notes": "封面 3 选 1 已定；B站定时 20:00。点完发布，记得把实际发布时间填进来。",
+      "prediction": {
+        "plays": 5000,
+        "favorites": 300
+      },
+      "metrics": {
+        "plays": 0,
+        "favorites": 0,
+        "followers": 0,
+        "comments": 0
+      },
+      "review": {
+        "verdict": "",
+        "note": "",
+        "reusable": ""
+      },
+      "sample": true
+    },
+    {
+      "id": "v-s07",
+      "title": "我做自媒体前三个月，最后悔买的 5 样东西",
+      "pitch": "不是省钱清单，是告诉你哪些环节根本不需要花钱。",
+      "platform": "小红书",
+      "format": "口播",
+      "stage": "published",
+      "createdAt": "2026-12-11",
+      "dueDate": "2026-12-16",
+      "publishedAt": "2026-12-16",
+      "checks": {
+        "topic:0": true,
+        "topic:1": true,
+        "topic:2": true,
+        "topic:3": true,
+        "script:0": true,
+        "script:1": true,
+        "script:2": true,
+        "script:3": true,
+        "record:0": true,
+        "record:1": true,
+        "record:2": true,
+        "record:3": true,
+        "roughcut:0": true,
+        "roughcut:1": true,
+        "roughcut:2": true,
+        "roughcut:3": true,
+        "package:0": true,
+        "package:1": true,
+        "package:2": true,
+        "package:3": true,
+        "ready:0": true,
+        "ready:1": true,
+        "ready:2": true,
+        "ready:3": true,
+        "published:0": true,
+        "published:1": true,
+        "published:2": true,
+        "published:3": true
+      },
+      "script": "",
+      "notes": "发布后 3 天数据：播放 8.6k，收藏率 5.0%。第 7 天再回收一次。",
+      "prediction": {
+        "plays": 6000,
+        "favorites": 300
+      },
+      "metrics": {
+        "plays": 8600,
+        "favorites": 430,
+        "followers": 210,
+        "comments": 64
+      },
+      "review": {
+        "verdict": "",
+        "note": "",
+        "reusable": ""
+      },
+      "sample": true
+    },
+    {
+      "id": "v-s08",
+      "title": "我为什么不再追求日更了",
+      "pitch": "日更 30 天后的真实数据：播放翻倍，粉丝没动。",
+      "platform": "抖音",
+      "format": "口播",
+      "stage": "reviewed",
+      "createdAt": "2026-12-07",
+      "dueDate": "2026-12-13",
+      "publishedAt": "2026-12-14",
+      "checks": {
+        "topic:0": true,
+        "topic:1": true,
+        "topic:2": true,
+        "topic:3": true,
+        "script:0": true,
+        "script:1": true,
+        "script:2": true,
+        "script:3": true,
+        "record:0": true,
+        "record:1": true,
+        "record:2": true,
+        "record:3": true,
+        "roughcut:0": true,
+        "roughcut:1": true,
+        "roughcut:2": true,
+        "roughcut:3": true,
+        "package:0": true,
+        "package:1": true,
+        "package:2": true,
+        "package:3": true,
+        "ready:0": true,
+        "ready:1": true,
+        "ready:2": true,
+        "ready:3": true,
+        "published:0": true,
+        "published:1": true,
+        "published:2": true,
+        "published:3": true,
+        "reviewed:0": true,
+        "reviewed:1": true,
+        "reviewed:2": true,
+        "reviewed:3": true
+      },
+      "script": "",
+      "notes": "已归档。这条的封面经验已回写到规则库。",
+      "prediction": {
+        "plays": 12000,
+        "favorites": 500
+      },
+      "metrics": {
+        "plays": 18400,
+        "favorites": 960,
+        "followers": 320,
+        "comments": 128
+      },
+      "review": {
+        "verdict": "超预期",
+        "note": "「别再日更」的反常识开头带来高完播；第二条封面的点击比第一条高 38%。",
+        "reusable": "相同观点用「否定句 + 数字」做封面主标题，比陈述句点击高。"
+      },
+      "sample": true
+    }
+  ],
+  "topics": [
+    {
+      "id": "t-s01",
+      "title": "0 元起步：一台手机 + 免费工具，做出第一条像样的口播",
+      "angle": "0 元的 6 步工具链，今天录、明天发。别等买了相机才开始。",
+      "scores": {
+        "skill": 9,
+        "demand": 9,
+        "money": 5,
+        "feasible": 9,
+        "timing": 8
+      },
+      "createdAt": "2026-12-19",
+      "status": "adopted",
+      "sample": true
+    },
+    {
+      "id": "t-s02",
+      "title": "别再找「全自动剪辑」了：AI 剪视频，得先教它懂你",
+      "angle": "把「有质感一点」翻译成 12 条 AI 能执行的规则，是我少走三个月弯路的起点。",
+      "scores": {
+        "skill": 8,
+        "demand": 8,
+        "money": 6,
+        "feasible": 8,
+        "timing": 6
+      },
+      "createdAt": "2026-12-19",
+      "status": "open",
+      "sample": true
+    },
+    {
+      "id": "t-s03",
+      "title": "先录声音再拍画面：声音决定剪辑节奏",
+      "angle": "香草特累的逆向流程，为什么能省掉一半返工。",
+      "scores": {
+        "skill": 7,
+        "demand": 7,
+        "money": 5,
+        "feasible": 7,
+        "timing": 4
+      },
+      "createdAt": "2026-12-19",
+      "status": "open",
+      "sample": true
+    },
+    {
+      "id": "t-s04",
+      "title": "每周复盘 15 分钟：把「这里不对」变成下期的规则",
+      "angle": "规则库怎么写，才能让 AI 每次都按你的口味剪。",
+      "scores": {
+        "skill": 7,
+        "demand": 7,
+        "money": 6,
+        "feasible": 8,
+        "timing": 4
+      },
+      "createdAt": "2026-12-19",
+      "status": "open",
+      "sample": true
+    },
+    {
+      "id": "t-s05",
+      "title": "一条视频只讲一件事：选题打分表的五个维度",
+      "angle": "擅长、需求、商业、可行、时效——80% 的选题应该在排期前被毙掉。",
+      "scores": {
+        "skill": 8,
+        "demand": 6,
+        "money": 4,
+        "feasible": 9,
+        "timing": 4
+      },
+      "createdAt": "2026-12-19",
+      "status": "open",
+      "sample": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "r-s01",
+      "category": "写稿",
+      "text": "口播稿要像人说话：短句、口语、只说一个观点；AI 写的初稿必须用自己的口语再改一遍。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s02",
+      "category": "气口",
+      "text": "口误、重复、纯语气词直接剪掉；但情绪落点后故意留的停顿要保留，不要剪成机器人。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s03",
+      "category": "字幕",
+      "text": "横屏每行 14–15 字、竖屏每行 8–9 字，按语义断句，不把一个词硬拆两行。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s04",
+      "category": "字幕",
+      "text": "先在转录稿里把专业名词改对，再让字幕跟随；同一个名词全文统一写法。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s05",
+      "category": "字幕",
+      "text": "先定节奏和语速，最后再加字幕；不要加完字幕又回头改口播。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s06",
+      "category": "声音",
+      "text": "BGM 压到约 -15dB，人声保持清晰突出；音乐和音效在剪气口之前先定好节奏。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s07",
+      "category": "声音",
+      "text": "能先录声音就先录声音：旁白先粗剪出节奏，再补拍画面。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s08",
+      "category": "画面",
+      "text": "B-roll 跟着字幕走，不跟着时间线走；改稿时画面要跟着改。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s09",
+      "category": "画面",
+      "text": "动效优先用缓入缓出、留白充足；不做生硬弹跳，不用花哨转场盖住内容。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s10",
+      "category": "封面标题",
+      "text": "封面用真实视频截图做底图 + 人物 + 统一品牌角标；一次出 3 张再选。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s11",
+      "category": "封面标题",
+      "text": "标题按平台字数改写：B站 ≤ 30 字、抖音 ≤ 30 字、小红书 ≤ 20 字、视频号 ≤ 20 字。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s12",
+      "category": "流程",
+      "text": "每次只让 AI 做一件清晰的事；它做完，人工审片 2–3 分钟再继续。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    },
+    {
+      "id": "r-s13",
+      "category": "流程",
+      "text": "同一个错误出现两次以上，就写进规则库；每周把对话里的「这里不对」归类回写。",
+      "enabled": true,
+      "source": "视频方法",
+      "sample": true,
+      "createdAt": "2026-12-19"
+    }
+  ]
+}

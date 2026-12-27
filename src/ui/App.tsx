@@ -18,12 +18,23 @@
 // 只是渲染用的副本 —— 它由事件追加，最后被 result.messages 覆盖一次。
 // ============================================================
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Text, useApp, useInput } from "ink";
 
 import type Anthropic from "@anthropic-ai/sdk";
 
 import { query } from "../core/index.js";
+import type { SystemPromptSource } from "../core/index.js";
+import {
+  isPermissionMode,
+  loadPermissionSettings,
+} from "../permissions/index.js";
+import type {
+  PermissionMode,
+  PermissionPromptRequest,
+  PermissionResponse,
+  PermissionSettings,
+} from "../permissions/index.js";
 import { getToolsApiParams } from "../tools/index.js";
 import type { ContentBlock } from "../types/message.js";
 import { Spinner } from "./components/Spinner.js";
@@ -32,7 +43,10 @@ type MessageParam = Anthropic.MessageParam;
 
 interface AppProps {
   model?: string;
-  system?: string;
+  /** 固定字符串，或每轮重建的函数（第 7 篇动态组装） */
+  system?: SystemPromptSource;
+  /** CLI 指定的权限模式，覆盖 settings.json 里的 mode（第 8 篇） */
+  permissionMode?: PermissionMode;
 }
 
 interface ToolCallInfo {
@@ -67,7 +81,7 @@ function markToolResult(
   return calls.map((call) => (call.id === id ? { ...call, resultLength, isError } : call));
 }
 
-export function App({ model, system }: AppProps): React.ReactNode {
+export function App({ model, system, permissionMode }: AppProps): React.ReactNode {
   const { exit } = useApp();
 
   // ---------- 对话数据（渲染副本） ----------
@@ -83,15 +97,51 @@ export function App({ model, system }: AppProps): React.ReactNode {
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
 
+  // ---------- 权限（第 8 篇） ----------
+  const [mode, setMode] = useState<PermissionMode>(permissionMode ?? "default");
+  const [permissionSettings, setPermissionSettings] = useState<PermissionSettings | null>(null);
+  const [permissionRequest, setPermissionRequest] = useState<PermissionPromptRequest | null>(null);
+  const permissionRequestRef = useRef<PermissionPromptRequest | null>(null);
+  const permissionResolverRef = useRef<((response: PermissionResponse) => void) | null>(null);
+  const sessionRulesRef = useRef<string[]>([]);
+  /** CLI 覆盖值或 /mode 设置的值；null = 跟随 settings.json */
+  const modeOverrideRef = useRef<PermissionMode | null>(permissionMode ?? null);
+
   // ---------- 中断控制（不触发重渲染，用 useRef） ----------
   const abortRef = useRef<AbortController | null>(null);
   const messagesRef = useRef<MessageParam[]>([]);
   messagesRef.current = messages;
 
+  // 启动时加载 settings.json（用户级 + 项目级），失败也能照常对话
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const loaded = await loadPermissionSettings(process.cwd());
+      if (cancelled) return;
+      setPermissionSettings(loaded);
+      if (modeOverrideRef.current === null) {
+        setMode(loaded.mode);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   /** 往渲染副本里追加一条消息（真相在引擎那边，这里只为了画面） */
   const appendMessage = useCallback((msg: MessageParam) => {
     messagesRef.current = [...messagesRef.current, msg];
     setMessages(messagesRef.current);
+  }, []);
+
+  /** 结束当前权限确认框并交回用户的选择 */
+  const resolvePermission = useCallback((response: PermissionResponse) => {
+    const resolver = permissionResolverRef.current;
+    permissionResolverRef.current = null;
+    permissionRequestRef.current = null;
+    setPermissionRequest(null);
+    setSpinnerLabel("Thinking");
+    resolver?.(response);
   }, []);
 
   // ==========================================================
@@ -122,6 +172,33 @@ export function App({ model, system }: AppProps): React.ReactNode {
         setInfoMessage(`Tools: ${names || "(none)"}`);
         return;
       }
+      if (trimmed === "/mode") {
+        setInfoMessage(`Permission mode: ${mode} (use /mode default | plan | auto)`);
+        return;
+      }
+      if (trimmed.startsWith("/mode ")) {
+        const target = trimmed.slice(6).trim();
+        if (isPermissionMode(target)) {
+          modeOverrideRef.current = target;
+          setMode(target);
+          setErrorText(null);
+          setInfoMessage(`Permission mode set to: ${target}`);
+        } else {
+          setErrorText(`Unknown mode "${target}". Use default | plan | auto.`);
+        }
+        return;
+      }
+      if (trimmed === "/permissions") {
+        const lines = [
+          `mode: ${mode}`,
+          `settings: ${permissionSettings?.sources?.length ? permissionSettings.sources.join(", ") : "(none loaded)"}`,
+          `allow: ${permissionSettings?.allow.length ? permissionSettings.allow.join(", ") : "(none)"}`,
+          `deny: ${permissionSettings?.deny.length ? permissionSettings.deny.join(", ") : "(none)"}`,
+          `session rules: ${sessionRulesRef.current.length ? sessionRulesRef.current.join(", ") : "(none)"}`,
+        ];
+        setInfoMessage(lines.join(" | "));
+        return;
+      }
 
       // ---------- 重置 UI 状态 ----------
       setStreamingText("");
@@ -144,6 +221,15 @@ export function App({ model, system }: AppProps): React.ReactNode {
       let accumulated = "";
 
       try {
+        // 确保 settings 已加载（首次提交易早于 useEffect 的极端时序）
+        let settings = permissionSettings;
+        if (!settings) {
+          settings = await loadPermissionSettings(process.cwd());
+          setPermissionSettings(settings);
+        }
+        const effectiveMode = modeOverrideRef.current ?? settings.mode;
+        if (modeOverrideRef.current === null) setMode(settings.mode);
+
         const loop = query({
           messages: initialMessages,
           model,
@@ -151,6 +237,22 @@ export function App({ model, system }: AppProps): React.ReactNode {
           tools: TOOLS_API_PARAMS,
           signal: abort.signal,
           cwd: process.cwd(),
+          permission: {
+            mode: effectiveMode,
+            settings,
+            sessionRules: sessionRulesRef.current,
+            ask: async (request) => {
+              setSpinnerLabel("Waiting for permission");
+              permissionRequestRef.current = request;
+              setPermissionRequest(request);
+              return await new Promise<PermissionResponse>((resolve) => {
+                permissionResolverRef.current = resolve;
+              });
+            },
+            onRuleAdded: (rule) => {
+              setInfoMessage(`Session rule added: ${rule}`);
+            },
+          },
         });
 
         while (true) {
@@ -242,18 +344,54 @@ export function App({ model, system }: AppProps): React.ReactNode {
           setErrorText(err instanceof Error ? err.message : String(err));
         }
       } finally {
+        if (permissionResolverRef.current) {
+          const resolver = permissionResolverRef.current;
+          permissionResolverRef.current = null;
+          resolver("deny");
+        }
+        permissionRequestRef.current = null;
+        setPermissionRequest(null);
         setIsLoading(false);
         setStreamingText("");
         abortRef.current = null;
       }
     },
-    [appendMessage, exit, model, system],
+    [appendMessage, exit, mode, model, permissionSettings, system],
   );
 
   // ==========================================================
   // 键盘输入
   // ==========================================================
   useInput((input, key) => {
+    // 权限确认框打开时，按键优先给确认框（y / n / a）
+    if (permissionRequestRef.current) {
+      if (key.ctrl && input === "c") {
+        resolvePermission("deny");
+        if (abortRef.current) {
+          abortRef.current.abort();
+          setIsLoading(false);
+          setStreamingText("");
+          setErrorText(null);
+          setInfoMessage("Interrupted.");
+        }
+        return;
+      }
+      const lower = input.toLowerCase();
+      if (lower === "y") {
+        resolvePermission("allow");
+        return;
+      }
+      if (lower === "n") {
+        resolvePermission("deny");
+        return;
+      }
+      if (lower === "a") {
+        resolvePermission("always");
+        return;
+      }
+      return;
+    }
+
     // Ctrl+C：中断当前请求（引擎会以 aborted 收尾，不弹红字）
     if (key.ctrl && input === "c") {
       if (abortRef.current) {
@@ -304,7 +442,7 @@ export function App({ model, system }: AppProps): React.ReactNode {
       <Box marginBottom={1}>
         <Text bold color="cyan">Easy Agent</Text>
         <Text dimColor> ({model ?? "default"})</Text>
-        <Text dimColor> · {TOOLS_API_PARAMS.length} tool(s)</Text>
+        <Text dimColor> · {TOOLS_API_PARAMS.length} tool(s) · mode: {mode}</Text>
       </Box>
       <Text dimColor>Type a message to start. Ctrl+C to interrupt, Ctrl+D to exit.</Text>
 
@@ -344,6 +482,18 @@ export function App({ model, system }: AppProps): React.ReactNode {
           )}
         </Box>
       ))}
+
+      {/* 权限确认框：ask 时弹在这里，y/n/a 三选一 */}
+      {permissionRequest && (
+        <Box marginTop={1} borderStyle="round" borderColor="yellow" paddingX={1} flexDirection="column">
+          <Text color="yellow" bold>Permission required</Text>
+          <Text>  Tool: {permissionRequest.toolName}</Text>
+          <Text>  Args: {permissionRequest.argsSummary}</Text>
+          <Text>  Risk: {permissionRequest.risk}</Text>
+          <Text dimColor>  {permissionRequest.reason}</Text>
+          <Text>[y] Allow once  [n] Deny  [a] Always allow (this session)</Text>
+        </Box>
+      )}
 
       {/* Spinner：等待首字时显示 */}
       {isLoading && !streamingText && <Spinner label={spinnerLabel} />}

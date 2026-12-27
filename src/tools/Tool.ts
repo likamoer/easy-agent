@@ -14,6 +14,8 @@
 // 名字写错了应该在编译期报错，而不是等运行时 findToolByName 找不到。
 // ============================================================
 
+import type { PermissionContext } from "../permissions/permissions.js";
+
 /**
  * JSON Schema 里的一个参数描述。
  * 只覆盖我们实际会写的字段，不是完整规范 —— 完整规范交给 SDK 那边的类型。
@@ -49,6 +51,12 @@ export interface JSONSchema {
 export interface ToolContext {
   cwd: string;
   abortSignal?: AbortSignal;
+  /**
+   * 权限上下文（第 8 篇）。
+   * 不传 = 不启用权限闸门（教学/离线脚本的默认行为，保持向后兼容）；
+   * App 和 query({ permission }) 会传，工具执行前先过 allow / ask / deny。
+   */
+  permission?: PermissionContext;
 }
 
 /**

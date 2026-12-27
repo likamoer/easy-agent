@@ -15,6 +15,8 @@
     "demo:tool": "tsx src/scripts/tool-demo.ts",
     "demo:loop": "tsx src/scripts/loop-demo.ts",
     "demo:core": "tsx src/scripts/core-demo.ts",
+    "demo:prompt": "tsx src/scripts/prompt-demo.ts",
+    "demo:perm": "tsx src/scripts/perm-demo.ts",
     "style-demo": "tsx src/scripts/ink-style-demo.tsx",
     "typecheck": "tsc --noEmit"
   },

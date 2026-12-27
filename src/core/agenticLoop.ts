@@ -16,6 +16,19 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { streamMessage } from "../services/api/streaming.js";
 import type { StreamRequestParams } from "../services/api/types.js";
 import { findToolByName } from "../tools/index.js";
+import {
+  buildAlwaysAllowRule,
+  denyAllAsk,
+  describeRisk,
+  evaluatePermission,
+  loadPermissionSettings,
+  summarizeInput,
+} from "../permissions/permissions.js";
+import type {
+  PermissionContext,
+  PermissionOptions,
+  PermissionPromptRequest,
+} from "../permissions/permissions.js";
 import type {
   ContentBlock,
   StreamEvent,
@@ -37,6 +50,14 @@ export type StreamFn = (
   params: StreamRequestParams,
 ) => AsyncGenerator<StreamEvent, StreamResult>;
 
+/**
+ * System Prompt 的来源：
+ *   · 字符串：固定不变，兼容旧调用
+ *   · 函数：每轮请求前调用一次，重新组装动态区（环境、日期、AGENT.md）
+ * 第 7 篇「动态组装」就是用函数形态把 System Prompt 变成「运行时上下文」。
+ */
+export type SystemPromptSource = string | (() => string | Promise<string>);
+
 // ============================================================
 // 1. 入参与结果
 // ============================================================
@@ -45,7 +66,7 @@ export interface QueryParams {
   /** 对话历史（会被拷一份，不会改动调用方传进来的数组） */
   messages: Anthropic.MessageParam[];
   model?: string;
-  system?: string;
+  system?: SystemPromptSource;
   /** 工具菜单。不传 = 纯聊天，循环一轮就结束 */
   tools?: ToolDefinition[];
   /** 最多几轮，默认 DEFAULT_MAX_TURNS */
@@ -55,6 +76,8 @@ export interface QueryParams {
   cwd?: string;
   /** 测试/演示注入点，默认 streamMessage */
   streamFn?: StreamFn;
+  /** 权限闸门（第 8 篇）。不传 = 不启用，保持纯聊天/离线脚本兼容 */
+  permission?: PermissionOptions;
 }
 
 /** 循环的内部状态。每次变化都造新对象 —— 出问题时可以回看每一步的快照 */
@@ -196,7 +219,50 @@ export async function runTools(
       };
     } else {
       try {
-        result = await tool.call(block.input, toolContext);
+        const permission = toolContext.permission;
+        let allowed = true;
+        let denyReason = "";
+
+        if (permission) {
+          const check = evaluatePermission(tool, block.input, permission);
+
+          if (check.decision === "deny") {
+            allowed = false;
+            denyReason = check.reason;
+          } else if (check.decision === "ask") {
+            const request: PermissionPromptRequest = {
+              toolName: block.name,
+              input: block.input,
+              reason: check.reason,
+              risk: describeRisk(block.name, block.input),
+              argsSummary: summarizeInput(block.name, block.input),
+            };
+            // 确认框是用户输入，不参与工具计时之外的逻辑；中断优先
+            const response = toolContext.abortSignal?.aborted
+              ? "deny"
+              : await permission.ask(request);
+
+            if (response === "deny") {
+              allowed = false;
+              denyReason = "denied by user";
+            } else if (response === "always") {
+              const rule = buildAlwaysAllowRule(block.name, block.input);
+              if (!permission.sessionRules.includes(rule)) {
+                permission.sessionRules.push(rule);
+                permission.onRuleAdded?.(rule);
+              }
+            }
+          }
+        }
+
+        if (!allowed) {
+          result = {
+            content: `Error: Permission denied for ${block.name}: ${denyReason}`,
+            isError: true,
+          };
+        } else {
+          result = await tool.call(block.input, toolContext);
+        }
       } catch (error) {
         // 工具炸了不是循环的错，也不能让循环停摆：把它变成一条错误结果。
         // 中断也走这里 —— 必须留下配对的 tool_result，否则下一轮请求会因为
@@ -250,11 +316,12 @@ async function* streamTurn(
   streamFn: StreamFn,
   params: QueryParams,
   messages: Anthropic.MessageParam[],
+  system: string | undefined,
 ): AsyncGenerator<QueryEvent, StreamResult> {
   const stream = streamFn({
     messages: messages as unknown as StreamRequestParams["messages"],
     model: params.model,
-    system: params.system,
+    system,
     tools: params.tools,
     signal: params.signal,
   });
@@ -309,6 +376,19 @@ export async function* query(
     abortSignal: params.signal,
   };
 
+  if (params.permission) {
+    const settings =
+      params.permission.settings ?? (await loadPermissionSettings(toolContext.cwd));
+    const permissionContext: PermissionContext = {
+      mode: params.permission.mode ?? settings.mode,
+      settings,
+      sessionRules: params.permission.sessionRules ?? [],
+      ask: params.permission.ask ?? denyAllAsk,
+      onRuleAdded: params.permission.onRuleAdded,
+    };
+    toolContext.permission = permissionContext;
+  }
+
   // 拷一份：调用方的数组是它的，我们不往里塞东西
   let state: LoopState = {
     messages: [...params.messages],
@@ -329,10 +409,22 @@ export async function* query(
 
     state = { ...state, turnCount: state.turnCount + 1 };
 
+    // 每轮请求前重新解析 System Prompt：
+    //   · 传字符串 → 原样使用
+    //   · 传函数   → 这里 await 一次，动态区（日期 / AGENT.md / 环境）就是最新的
+    // 组装失败也按 model_error 出口处理，不把半截 prompt 发给 API。
+    let system: string | undefined;
+    try {
+      system = await resolveSystem(params.system);
+    } catch (error) {
+      yield { type: "error", error: { message: describeError(error) } };
+      return resultOf(state, usage, "model_error");
+    }
+
     // ②③④ 发一轮请求，边收边转发事件，最后拿到完整结果
     let result: StreamResult;
     try {
-      result = yield* streamTurn(streamFn, params, state.messages);
+      result = yield* streamTurn(streamFn, params, state.messages, system);
     } catch (error) {
       if (params.signal?.aborted || isAbortLike(error)) {
         // 用户按了 Ctrl+C：这不是错误，别显示红字
@@ -405,6 +497,13 @@ export async function* query(
 // ============================================================
 // 6. 小助手
 // ============================================================
+
+async function resolveSystem(
+  source: SystemPromptSource | undefined,
+): Promise<string | undefined> {
+  if (typeof source === "function") return await source();
+  return source;
+}
 
 function resultOf(
   state: LoopState,

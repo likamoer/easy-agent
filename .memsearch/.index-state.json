@@ -1,0 +1,17 @@
+{
+  "collection": "ms_easy_agent_b0afc29f",
+  "failed_files": [],
+  "last_completed_at": "2026-12-22T15:45:56.347175Z",
+  "last_error": "AttributeError: 'tokenizers.Tokenizer' object has no attribute 'enable_padding'",
+  "last_failed_at": "2026-12-22T15:45:56.347175Z",
+  "last_started_at": "2026-12-22T15:45:56.108096Z",
+  "last_success_at": "2026-12-13T14:57:37.823409Z",
+  "milvus_uri": "C:\\Users\\li_hx/.memsearch/milvus.db",
+  "operation": "index",
+  "paths": [
+    "E:\\LifeOS\\yunyang\\easy-agent\\.memsearch\\memory"
+  ],
+  "schema_version": 1,
+  "status": "error",
+  "updated_at": "2026-12-22T15:45:56.347175Z"
+}

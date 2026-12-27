@@ -1,0 +1,23 @@
+{
+  "mode": "default",
+  "allow": [
+    "Bash(npm run *)",
+    "Bash(npm test*)",
+    "Bash(git status*)",
+    "Bash(git diff*)",
+    "Bash(git log*)",
+    "Bash(git add *)",
+    "Bash(git commit *)"
+  ],
+  "deny": [
+    "Bash(rm)",
+    "Bash(rm *)",
+    "Bash(rmdir *)",
+    "Bash(del *)",
+    "Bash(Remove-Item *)",
+    "Bash(git push *)",
+    "Bash(npm publish*)",
+    "Write(.agent/*)",
+    "Edit(.agent/*)"
+  ]
+}

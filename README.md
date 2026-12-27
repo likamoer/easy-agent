@@ -1,14 +1,14 @@
 # Easy Agent
 
 从零构建的**终端原生 Agent CLI**
-**搭建篇 0 ~ 搭建篇 5** 六章内容，完成后的整合状态。
+**搭建篇 0 ~ 搭建篇 7** 八章内容，完成后的整合状态。
 
 > 面向前端学员：整套技术栈就是 TypeScript + React（终端里用 `<Box>` / `<Text>`），
 > 没有新语言、没有黑魔法，写法和 Web React 一致。
 
 ---
 
-## 一、六章分别实现了什么
+## 一、八章分别实现了什么
 
 | 章节 | 做的事 | 对应文件 |
 |---|---|---|
@@ -18,6 +18,8 @@
 | **搭建篇 3**：设计 Tool 接口 | Tool 接口（name/description/inputSchema/call/isReadOnly/isEnabled）、`ToolResult` 与 `ToolContext`、FileRead 工具、工具注册表、`executeTools()` 真实分发、`tool_result` 回流 | `src/tools/Tool.ts`、`src/tools/fileReadTool.ts`、`src/tools/index.ts`、`src/types/tool.ts`、`src/ui/App.tsx`、`src/scripts/tool-demo.ts` |
 | **搭建篇 4**：Agentic Loop | 把循环从 UI 里抽出来：`query()` 异步生成器（七种事件）、`LoopState` 不可变快照、四种终止原因（completed / aborted / model_error / max_turns）、`runTools()` 串行执行、`stop_reason !== "tool_use"` 的收尾判断、Ctrl+C 走 aborted 出口、`App.tsx` 退化成事件消费者 | `src/core/agenticLoop.ts`、`src/core/index.ts`、`src/ui/App.tsx`、`src/scripts/loop-demo.ts` |
 | **搭建篇 5**：实现核心工具集 | 六个工具补齐：工作区边界（`resolveWorkspacePath`）、Write、Edit（唯一匹配 + 引号标准化 + diff 回执）、Grep / Glob（优先 `rg`、回退内置）、Bash（120s 超时 / 30000 字符截断 / AbortSignal / 只读白名单）；Read 补目录列表 | `src/tools/pathUtils.ts`、`fileWriteTool.ts`、`fileEditTool.ts`、`grepTool.ts`、`globTool.ts`、`bashTool.ts`、`searchUtils.ts`、`procUtils.ts`、`src/scripts/core-demo.ts` |
+| **搭建篇 6**：System Prompt 动态组装 | 静态区（身份/风格/工具原则）+ 动态区（cwd/日期/OS/Git/AGENT.md/会话指令）分离；`AGENT.md` 多级加载（用户级 → 项目根 → 子目录，清 HTML 注释，单份 12000 字符上限）；`query()` 的 `system` 支持每轮重建函数；CLI `--dump-system-prompt` | `src/context/environment.ts`、`projectMemory.ts`、`systemPrompt.ts`、`index.ts`、`src/scripts/prompt-demo.ts` |
+| **搭建篇 7**：权限模型 Allow / Ask / Deny | 两层配置合并（用户级 `~/.agent/settings.json` + 项目级 `.agent/settings.json`）；规则 `Read` / `Bash(git status*)` 匹配；Bash 复合命令逐段判定（deny 任意一段命中即拒，allow 需每段匹配）；`plan` / `auto` / `default` 模式；`runTools` 在 `tool.call` 前集中决策（allow 放行 / ask 弹确认框 / deny 直接拒绝）；`always` 写入 session 规则；App 输入 `y` / `n` / `a` 与 `/mode`、`/permissions`、`--permission-mode` | `src/permissions/permissions.ts`、`src/permissions/index.ts`、`src/core/agenticLoop.ts`、`src/ui/App.tsx`、`src/entrypoint/cli.ts`、`src/scripts/perm-demo.ts` |
 
 > 现在 `src/tools/` 里有**六个真的能用的工具**：`Read` / `Write` / `Edit` / `Glob` / `Grep` / `Bash`。
 > 模型第一次能"看见"文件（第 4 篇）、能自己循环（第 5 篇），到这一篇终于能**动手干活**：
@@ -26,6 +28,8 @@
 > 用 `yield` 把每一步暴露成事件；`App.tsx` 只按事件更新界面，自己不再拼消息。
 > 想换模型调用方式（真 API / 离线剧本 / 测试桩），换 `streamFn` 就行 —— 循环本身不用改。
 > 加新工具也不需要碰循环层：注册进 `ALL_TOOLS`，`getToolsApiParams()` 自动送进菜单。
+> 第 8 篇又给 `runTools()` 加了一道执行前的集中决策：权限判断不靠弹窗，靠 `evaluatePermission()`；
+> UI 只负责承接 `ask`（`y` / `n` / `a`），`settings.json` 是长期记忆，`always` 是本次会话记忆。
 
 ---
 
@@ -80,6 +84,8 @@ npm run dev
 | `npm run demo:tool` | 不启动 UI，把「一次工具调用」的全过程摊开打印（课堂演示用） | 第 4 篇 |
 | `npm run demo:loop` | 不启动 UI，把 `query()` 吐出的**每一种事件**逐条打印（课堂演示用） | 第 5 篇 |
 | `npm run demo:core` | 不启动 UI，演示六件工具的闭环：Write 建文件 → Bash 运行 → 独立验证落盘（课堂演示用） | 第 6 篇 |
+| `npm run demo:prompt` | 不启动 UI，演示 System Prompt 动态组装：静态区 / 动态环境 / AGENT.md 多级加载 / 每轮重建（课堂演示用） | 第 7 篇 |
+| `npm run demo:perm` | 不启动 UI、不调模型，演示权限模型：两层配置合并 / 规则表 / 真实 `runTools` 闸门 / session 规则（课堂演示用） | 第 8 篇 |
 | `npm run style-demo` | Ink 样式速查 demo（加 `-- --all` 一次性打印全部） | 第 2 篇 |
 | `npm run typecheck` | 只做类型检查，不产出文件 | 全部 |
 
@@ -102,12 +108,16 @@ agent --version
 | `/clear` | 清空会话历史 |
 | `/history` | 查看当前会话消息条数（验证上下文是否在累积） |
 | `/tools` | 列出当前注册给模型的工具（验证 `getToolsApiParams()`） |
+| `/mode`、`/mode default\|plan\|auto` | 查看或切换权限模式（`plan` 只允许 Read / Grep / Glob；`auto` 自动放行但显式 deny 仍优先） |
+| `/permissions` | 打印当前 mode、settings 来源、allow / deny 规则与 session 规则 |
 | `/exit`、`/quit` | 退出 |
 
 启动参数：
 
 ```bash
 agent --model claude-sonnet-4-20250514      # 临时指定模型
+agent --dump-system-prompt                  # 打印当前组装好的 System Prompt 并退出
+agent --permission-mode default             # 启动时的权限模式：default / plan / auto
 agent --version                             # 快路径，不加载 React/Ink
 agent --help
 ```
@@ -146,15 +156,23 @@ src/
 ├── types/
 │   ├── message.ts        # ContentBlock / StreamEvent / StreamResult
 │   └── tool.ts           # 工具层类型门面（只做重导出，避免循环依赖）
-├── permissions/          # 权限控制（第 8 篇）
-├── context/              # 上下文管理（第 7、12 篇）
+├── permissions/
+│   ├── permissions.ts    # 权限控制：settings 合并 + evaluatePermission + session 规则
+│   └── index.ts          # 权限控制门面
+├── context/
+│   ├── environment.ts    # 环境快照：cwd / 日期 / OS / Shell / Git 状态
+│   ├── projectMemory.ts  # AGENT.md 多级加载 + HTML 注释清理
+│   ├── systemPrompt.ts   # 静态区 + 动态区组装
+│   └── index.ts          # 上下文层门面
 ├── session/              # 会话持久化（第 10 篇）
 └── scripts/
     ├── stream-demo.ts      # 第 2 篇验证脚本
     ├── ink-style-demo.tsx  # 第 2 篇：Ink 样式速查 demo
     ├── tool-demo.ts        # 第 4 篇：工具调用全过程演示（课堂用）
     ├── loop-demo.ts        # 第 5 篇：循环事件流演示（课堂用）
-    └── core-demo.ts        # 第 6 篇：六件工具闭环演示（课堂用）
+    ├── core-demo.ts        # 第 6 篇：六件工具闭环演示（课堂用）
+    ├── prompt-demo.ts      # 第 7 篇：System Prompt 动态组装演示（课堂用）
+    └── perm-demo.ts        # 第 8 篇：权限模型演示（课堂用，离线）
 ```
 
 | 目录 | 对应 Claude Code 架构层 |
@@ -172,7 +190,7 @@ src/
 
 ## 七、给学员的逐章实践路线
 
-本仓库是**六章完成后的整合状态**。如果按教程一章一章跟着敲，建议每完成一章提交一次，
+本仓库是**八章完成后的整合状态**。如果按教程一章一章跟着敲，建议每完成一章提交一次，
 方便回看每一步改了什么（也方便出错时 diff）：
 
 ```bash
@@ -188,6 +206,10 @@ git add -A && git commit -m "ch3: Tool 系统 + Read 工具"
 git add -A && git commit -m "ch4: Agentic Loop + 事件流"
 # 跟着第 6 篇补齐六个工具
 git add -A && git commit -m "ch5: 核心工具集（Write/Edit/Grep/Glob/Bash）"
+# 跟着第 7 篇做 System Prompt 动态组装
+git add -A && git commit -m "ch6: System Prompt 动态组装 + AGENT.md"
+# 跟着第 8 篇做权限模型
+git add -A && git commit -m "ch7: 权限模型 Allow/Ask/Deny + settings.json"
 ```
 
 每章的验收标准：
@@ -200,6 +222,8 @@ git add -A && git commit -m "ch5: 核心工具集（Write/Edit/Grep/Glob/Bash）
 | 搭建篇 3 | `npm run demo:tool` 能看到「菜单 → tool_use → tool_result → 下一轮回答」完整链路；`npm run demo:tool -- --fake` 不联网也能演示；问"这个项目用了什么依赖"时，界面出现 `⚡ Using tool: Read` 然后 `✓ Read (N chars)`；`/tools` 能列出 `Read` |
 | 搭建篇 4 | `npm run demo:loop -- --fake` 能看到七种事件按顺序出现、`terminationReason: completed`、`messages` 条数为 6；`--max-turns 2` 走到 `max_turns` 出口且不报红；`npm run dev` 里问同一句话，工具行和最终答案都和上一篇一样（说明抽离没有改变行为）；生成过程中按 `Ctrl+C` 一秒内回到输入框、提示是灰字 `Interrupted.`，紧接着还能继续提问 |
 | 搭建篇 5 | `npm run demo:core -- --fake` 能看到菜单里六个工具、两轮内走完「Write 建 hello.ts → Bash 运行 → 输出 Hello World」，结尾"独立验证"区确认磁盘上真有这个文件且 `node hello.ts` 能跑；`/tools` 列出 6 个工具；问"把 package.json 里的版本号改成 0.2.0"能走 Edit（改动前先 Read）、问"项目里哪些文件用了 tool_use"能走 Grep |
+| 搭建篇 6 | `agent --dump-system-prompt` 能同时看到静态区、动态区（cwd / 日期 / OS / Git）和两份标签；在项目根放一个 `AGENT.md` 后再 dump，能看到 `# Source:` 和内容；`npm run demo:prompt -- --fake` 能看到改 `AGENT.md` 后静态区不变、动态区更新、发给模型的 system 里出现新规则；直接问模型"你现在在哪个目录工作？今天的日期是什么？"能不调工具答出来 |
+| 搭建篇 7 | `npm run demo:perm` 全程离线跑通并全部校验通过：两层配置合并、8 条规则表、真实 `runTools` 闸门只弹 1 次确认框、`deny` 的 `rm` 没有执行、session 规则 `Bash(echo *)` 放行第二次 echo；`npm run dev` 里让模型写文件能看到确认框，按 `y` / `n` / `a` 分别生效，`/mode plan` 拒绝写文件、`/permissions` 能看到规则 |
 
 ---
 
@@ -250,6 +274,23 @@ git add -A && git commit -m "ch5: 核心工具集（Write/Edit/Grep/Glob/Bash）
     （典型是 Windows 默认环境）就用内置的遍历实现，结果头部会标 `[builtin]`。
     内置实现会跳过 `node_modules` / `.git` 等目录、单文件上限 2MB、最多 200 条结果 ——
     这是"没有外部依赖也能用"的兜底，不是能力缺失。
+18. **静态内容和动态内容别混着写**：身份、风格、工具原则放静态区；cwd、日期、Git 状态、
+    `AGENT.md` 放动态区。静态区在前、跨轮不变，prefix cache 才能命中；把日期写进静态区，
+    等于每轮都让缓存作废。
+19. **`system` 传函数才会每轮重建**：`query()` 的 `system` 可以是字符串（固定）或函数
+    （每轮请求前 `await` 一次）。如果启动时先拼好一个字符串再传进去，改了 `AGENT.md`
+    也不会生效，必须重启进程 —— `--dump-system-prompt` 每次都是现场组装，所以能看出差别。
+20. **`AGENT.md` 是逐级叠加的**：`~/.agent/AGENT.md` → 项目根 → 当前目录链路，越近越具体；
+    加载时清掉 HTML 注释、单份超过 12000 字符会截断并标记。忘了这件事最容易出现
+    "我在根目录写了规则，结果子目录里还有一份更具体的规则把它盖住了"。Git 信息是尽力而为：
+    不是仓库 / 没装 git 时只会显示一行提示，不会让启动失败。
+21. **权限判断顺序不能反**：`plan` → `deny` 规则 → 只读默认 → `allow` 规则 → `auto` → `ask`。
+    把 allow 放在 deny 前面，宽松规则会把显式禁止放过去；`auto` 模式也仍然受 `deny` 约束。
+22. **Bash 必须按动作拆段**：`Bash(git status && rm -rf tmp-test)` 会被 `&&` 拆成两段，
+    deny 任意一段命中就拒绝，allow 要求每一段都匹配。只看第一段是最容易被学生问倒的漏洞。
+23. **session 规则不等于长期配置**：`always` 只在当前进程里生效，不写盘；长期规则写
+    `~/.agent/settings.json` 或项目 `.agent/settings.json`。`buildAlwaysAllowRule` 对单段命令
+    归纳成前缀（`npm test` → `Bash(npm *)`），复合命令保持精确整条，不放大通配符。
 
 ---
 
@@ -393,17 +434,80 @@ npm run demo:core -- --dump                        # 结尾打印最终 messages
 
 ---
 
-## 十三、下一篇做什么
+## 十三、课堂演示：System Prompt 动态组装
 
-第 7 篇「上下文管理」开始管"上下文太贵"这件事：消息裁剪、摘要压缩、token 预算 ——
-工具集已经齐了，接下来要回答"这么多工具和文件内容，怎么塞进有限的窗口"。
+`npm run demo:prompt` 是第 7 篇的演示脚本。它回答学生最容易卡住的两个问题：
+「System Prompt 不就是一段写死的文字吗？」「改了 `AGENT.md` 为什么要重启？」
 
-再往后：
+```bash
+npm run demo:prompt                                # 真实调用模型（需要 .env 里的 key）
+npm run demo:prompt -- --fake                      # 离线版：模型换剧本，Prompt 组装是真的
+npm run demo:prompt -- --keep                      # 演示完保留临时 AGENT.md 工作区
+npm run demo:prompt -- --dump                      # 结尾打印最终 system prompt
+npm run demo:prompt -- --ask "你现在在哪个目录？"     # 换个问题
+```
 
-- 第 8 篇「权限系统」：`isReadOnly()` 与 `isReadOnlyCommand()` 的钩子终于有人消费，
-  Bash 的确认框、"允许一次 / 总是允许"都挂在这层；
-- 第 9 篇「QueryEngine」：`core/queryEngine.ts` 在循环之上加会话、权限、上下文管理；
-- 第 10 篇「会话持久化」：把 messages 存下来，下次接着聊。
+屏幕上会依次出现：
 
-循环层（`core/agenticLoop.ts`）在这些章节里**不需要改**：新工具注册进 `ALL_TOOLS`，
-`getToolsApiParams()` 自动把它们送进菜单，`runTools()` 自动按名字分发。
+| 段落 | 讲什么 |
+|---|---|
+| ① 静态区 | 身份、风格、工具原则，21 行 / 552 字符 —— 跨会话、跨项目都不变 |
+| ② 动态区 | 真实项目的 Workspace / 日期 / OS / Shell / Git 分支 / 最近提交 / 改动状态 |
+| ③ AGENT.md 多级加载 | 演示工作区（临时目录）里根部 + `src/` 两份 `AGENT.md`，`[project]` → `[subdirectory]` 顺序、清掉 HTML 注释、两份 `# Source:` |
+| ④ 每轮重建 | 往根 `AGENT.md` 追加一条规则，不重启重新组装：静态区 ✓ 没变、动态区 ✓ 已更新、prompt 长度变长 |
+| ⑤ 问模型 | 不传任何工具，模型只靠 system 回答"在哪个目录 / 今天几号 / 约定要求什么" |
+| ⑥ 校验 | 组装函数每轮被调用一次；API 层收到的 system 里确实含新增规则；terminationReason=completed |
+
+三个可以直接说给同学的结论：
+
+1. **Prompt 不是死文字，是每轮现装的上下文**：静态区放前面（稳定前缀、可缓存），
+   日期 / Git / `AGENT.md` 放后面（每轮重建）；
+2. **项目约定是文件，不是代码**：`AGENT.md` 里写"先给结论再给细节"，
+   模型下一轮就会照做；改文件不用重启、不用改一行代码；
+3. **`system` 传函数**（`system: () => buildSystemPrompt(...)`）是"每轮重建"的开关；
+   传字符串只会算一次。
+
+> `--fake` 模式下模型那侧是剧本，但 `collectEnvironment` / `loadProjectMemories` /
+> `buildSystemPrompt` 全都是真的在跑 —— 目录、日期、两份 `AGENT.md`、注释清理、每轮重建都是真的。
+
+---
+
+## 十四、课堂演示：权限模型（Allow / Ask / Deny）
+
+`npm run demo:perm` 是第 8 篇的演示脚本。它全程**不调模型**（离线、确定性），但权限判断和
+工具执行都是真的：回答学生最容易卡住的问题——「权限系统不就是弹个窗吗？」
+
+```bash
+npm run demo:perm            # 全程离线，跑完自动清理临时工作区
+npm run demo:perm -- --keep  # 保留演示工作区，结尾打印路径
+```
+
+上台用的**逐字稿**见 [`docs/demo-perm-逐字稿.md`](docs/demo-perm-逐字稿.md)（10 分钟标准版 + 5 分钟精简版）。
+
+屏幕上会依次出现：
+
+| 段落 | 讲什么 |
+|---|---|
+| ① 两层配置合并 | 用户级 `~/.agent/settings.json`（demo 指到临时目录）+ 项目级 `.agent/settings.json`；项目 mode 覆盖用户级，allow / deny 取并集 |
+| ② 公开规则表 | 8 条调用逐条给决策：只读放行、写文件 ask、`Bash(npm *)` allow、`Bash(rm *)` deny、复合命令 `git status && rm -rf` 被 deny、`plan` 拒写、`auto` 放行 |
+| ③ 真实 `runTools` 闸门 | 5 个工具块：只读自动放行、Write 命中用户 allow、Bash 首次 ask 选 `always` 生成 session 规则、第二次 echo 不再弹框、`rm -rf` 命中 deny 不弹框直接拒绝 |
+| ④ `always` 规则归纳 | `git status` → `Bash(git status*)`、`npm test` → `Bash(npm *)`、`a && b` 保持 `Bash(a && b)` 不放大 |
+| ⑤ 校验 | 只弹 1 次确认框、session 规则 `Bash(echo *)`、sentinel 仍在（rm 没执行）、marker2 已创建（第二次 echo 真执行） |
+
+三个可以直接说给同学的结论：
+
+1. **权限不是弹窗，是执行前的一次集中决策**：`agenticLoop` 在 `tool.call` 之前调用
+   `evaluatePermission()`，UI 只承接 `ask`，不做权限判断；
+2. **显式 deny 最优先**：`plan` → deny 规则 → 只读默认 → allow 规则 → `auto` → `ask`，
+   否则宽松规则会把禁止命令放过去；
+3. **Bash 按动作语义判断**：复合命令逐段拆开，`rm -rf` 藏在前面的只读命令后面也拦得住。
+
+---
+
+## 十五、下一篇做什么
+
+第 9 篇「QueryEngine」：`core/queryEngine.ts` 在循环之上加会话、权限、上下文管理；
+第 10 篇「会话持久化」：把 messages 存下来，下次接着聊。
+
+循环层（`core/agenticLoop.ts`）在这些章节里**只做向上扩展**：权限判断是第 8 篇新加的
+执行前闸门，新工具仍然注册进 `ALL_TOOLS`、自动进菜单、按名字分发。
